@@ -5,6 +5,8 @@
 
 <p align="center">An offline autonomous brick-breaker screensaver with ceramic formations, luminous motion and real collisions.</p>
 
+<p align="center"><strong><a href="https://github.com/jeremykenedy/fire-tv-toolkit#desktop-app">Install with Fire TV Toolkit</a></strong><br>Download Toolkit for macOS, Windows or Linux, connect your TV and open <a href="https://github.com/jeremykenedy/fire-tv-toolkit/blob/main/docs/DESKTOP.md#install-all-screensavers">Screensavers</a>.</p>
+
 <p align="center"><a href="https://github.com/jeremykenedy/lumen-breaker/releases/latest"><img src="https://img.shields.io/github/v/release/jeremykenedy/lumen-breaker" alt="Latest release"></a> <a href="https://github.com/jeremykenedy/lumen-breaker/actions/workflows/ci.yml"><img src="https://github.com/jeremykenedy/lumen-breaker/actions/workflows/ci.yml/badge.svg" alt="Build and coverage"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="Apache License 2.0"></a></p>
 <p align="center"><a href="https://github.com/jeremykenedy"><img src="https://img.shields.io/github/followers/jeremykenedy?label=Follow" alt="Follow on GitHub"></a> <a href="https://github.com/jeremykenedy/lumen-breaker"><img src="https://img.shields.io/badge/GitHub-Star-64748b" alt="Star this repository"></a> <a href="https://github.com/sponsors/jeremykenedy"><img src="https://img.shields.io/badge/Sponsor-ec4899" alt="Sponsor on GitHub"></a></p>
 
