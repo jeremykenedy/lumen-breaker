@@ -63,12 +63,13 @@ public class BreakerGameTest {
         IllegalArgumentException.class,
         () -> new BreakerOptions(new String[1], new Random(), false));
     assertThrows(
-        IllegalArgumentException.class, () -> new BreakerOptions(new String[8], null, false));
+        IllegalArgumentException.class,
+        () -> new BreakerOptions(new String[BreakerOptions.SCHEMA.length], null, false));
   }
 
   @Test
   public void randomChoicesAreSeededAndRemainInSchemaBounds() {
-    String[] values = new String[8];
+    String[] values = new String[BreakerOptions.SCHEMA.length];
     Arrays.fill(values, "random");
     Set<Integer> palettes = new HashSet<>();
     for (int seed = 0; seed < 100; seed++) {
@@ -77,7 +78,7 @@ public class BreakerGameTest {
       assertEquals(a.palette, b.palette);
       assertEquals(a.layout, b.layout);
       assertTrue(a.columns >= 9 && a.columns <= 13);
-      assertTrue(a.ballCount >= 1 && a.ballCount <= 3);
+      assertTrue(a.ballCount >= 1 && a.ballCount <= 8);
       assertTrue(a.palette >= 0 && a.palette < 4);
       palettes.add(a.palette);
     }
@@ -302,5 +303,176 @@ public class BreakerGameTest {
     assertTrue(hits > 100);
     assertTrue(paddles > 10);
     assertTrue(misses > 0);
+  }
+
+  @Test
+  public void campaignCompletesAllTwentyFourBoardsAndRestartsWithoutStopping() {
+    BreakerGame g = game("level_time", "one_minute", "powerups", "off");
+    Set<String> designs = new HashSet<>();
+    for (int stage = 0; stage < BreakerGame.LEVELS; stage++) {
+      assertEquals(stage, g.level());
+      designs.add(Arrays.toString(Arrays.stream(g.bricks).mapToInt(b -> b.health).toArray()));
+      assertTrue(g.remaining > 0);
+      g.levelTime = 60;
+      g.advance(BreakerGame.STEP);
+      assertEquals(stage + 1, g.timedLevels);
+      assertEquals(0, g.clears);
+      seconds(g, 1.1);
+    }
+    assertTrue(designs.size() >= 18);
+    assertEquals(1, g.campaigns);
+    assertEquals(0, g.level());
+    assertTrue(g.remaining > 0);
+    assertTrue(g.levelTime < 1);
+  }
+
+  @Test
+  public void noTimeLimitWaitsForPhysicalClearAndPracticeKeepsTheBoardFamily() {
+    BreakerGame g = game("level_time", "off", "campaign", "practice");
+    g.levelTime = 10000;
+    g.advance(BreakerGame.STEP);
+    assertEquals(0, g.round);
+    assertEquals(0, g.level());
+    for (BreakerGame.Brick brick : g.bricks) brick.health = 0;
+    g.remaining = 0;
+    seconds(g, 1.2);
+    assertEquals(1, g.clears);
+    assertEquals(0, g.level());
+    BreakerGame varied = game("campaign", "endless", "durability", "armored");
+    assertTrue(Arrays.stream(varied.bricks).anyMatch(b -> b.health == 3));
+    for (BreakerGame.Brick brick : varied.bricks) brick.health = 0;
+    varied.remaining = 0;
+    seconds(varied, 1.2);
+    assertTrue(varied.remaining > 0);
+  }
+
+  @Test
+  public void physicalPowerupsCreateBoundedMultiballAndExpirePaddleAndSlowEffects() {
+    BreakerGame g = game("powerups", "off");
+    assertEquals(1, g.activeBalls());
+    moving(g, .5f, .35f, .2f, -.4f);
+    g.collect(0);
+    assertEquals(3, g.activeBalls());
+    assertNotEquals(g.balls[1].vx, g.balls[2].vx, 0);
+    g.collect(0);
+    g.collect(0);
+    g.collect(0);
+    g.collect(0);
+    assertEquals(8, g.activeBalls());
+    g.collect(1);
+    assertEquals(g.options.paddleWidth * 1.5f, g.paddleWidth, 0);
+    seconds(g, 15.1);
+    assertEquals(g.options.paddleWidth, g.paddleWidth, 0);
+    assertEquals(-1, g.powerKind);
+    g.collect(2);
+    BreakerGame.Ball b = moving(g, .5f, .35f, .2f, -.4f);
+    g.advance(BreakerGame.STEP);
+    assertEquals(.5f + .2f * BreakerGame.STEP * .65f, b.x, .000001);
+    assertEquals(2, g.powerKind);
+    seconds(g, 15.1);
+    assertEquals(-1, g.powerKind);
+  }
+
+  @Test
+  public void fallingPowerupMustCrossThePaddleAndCanBeMissed() {
+    BreakerGame g = game();
+    BreakerGame.Powerup power = g.powerups[0];
+    power.active = true;
+    power.kind = 1;
+    power.x = .5f;
+    power.y = BreakerGame.PADDLE_Y - .0005f;
+    g.advance(BreakerGame.STEP);
+    assertEquals(1, g.collected);
+    assertFalse(power.active);
+    power.active = true;
+    power.kind = 0;
+    power.x = BreakerGame.LEFT;
+    power.y = BreakerGame.PADDLE_Y - .0005f;
+    g.advance(BreakerGame.STEP);
+    assertEquals(1, g.collected);
+    power.y = BreakerGame.BOTTOM + .01f;
+    g.advance(BreakerGame.STEP);
+    assertFalse(power.active);
+    power.active = true;
+    power.y = BreakerGame.PADDLE_Y + .01f;
+    power.x = g.paddle;
+    g.advance(BreakerGame.STEP);
+    assertEquals(1, g.collected);
+  }
+
+  @Test
+  public void extraBallMissRemovesOnlyThatBallAndPreservesStartingCount() {
+    BreakerGame g = game("balls", "duet");
+    g.collect(0);
+    assertEquals(4, g.activeBalls());
+    BreakerGame.Ball b = g.balls[2];
+    b.wait = 0;
+    b.y = BreakerGame.BOTTOM + .02f;
+    b.vy = .5f;
+    g.advance(BreakerGame.STEP);
+    assertFalse(b.active);
+    assertEquals(3, g.activeBalls());
+    for (BreakerGame.Ball other : g.balls) {
+      if (other.active) {
+        other.wait = 0;
+        other.y = BreakerGame.BOTTOM + .02f;
+        other.vy = .5f;
+      }
+    }
+    g.advance(BreakerGame.STEP);
+    assertEquals(2, g.activeBalls());
+    for (BreakerGame.Ball ball : g.balls) ball.active = false;
+    g.balls[1].active = true;
+    float sourceX = g.balls[1].x;
+    g.collect(0);
+    assertEquals(3, g.activeBalls());
+    assertEquals(sourceX, g.balls[0].x, 0);
+  }
+
+  @Test
+  public void optionsExposeMaterialPacingAndFullMultiballChoices() {
+    assertEquals(8, options("balls", "eight").ballCount);
+    assertEquals(4, options("balls", "quartet").ballCount);
+    assertEquals(6, options("balls", "six").ballCount);
+    assertTrue(options("paddle", "wide").paddleWidth > options("paddle", "compact").paddleWidth);
+    assertEquals(0, options("powerups", "off").powerups);
+    assertEquals(1, options("material", "metal").material);
+    assertEquals(2, options("material", "glass").material);
+    assertEquals(0, options("trails", "off").trails);
+    assertEquals(24, options("trails", "long").trails);
+    assertEquals(180, options("level_time", "three_minutes").levelSeconds);
+    BreakerGame namedEndless = game("campaign", "endless", "layout", "arches");
+    assertTrue(namedEndless.remaining > 0);
+    assertEquals(0, options("durability", "single").durability);
+  }
+
+  @Test
+  public void destroyingSixBricksEmitsPhysicalPowerupsAndSingleStrengthIgnoresRound() {
+    for (String option : new String[] {"off", "multiball", "varied"}) {
+      BreakerGame g = game("powerups", option, "durability", "single");
+      for (int hit = 0; hit < 24; hit++) {
+        BreakerGame.Brick brick =
+            Arrays.stream(g.bricks).filter(b -> b.health > 0).findFirst().get();
+        moving(
+            g, brick.x + brick.width / 2, brick.y - BreakerGame.RADIUS - .001f, 0, g.options.speed);
+        g.advance(BreakerGame.STEP);
+      }
+      assertEquals(
+          option.equals("off") ? 0 : 4, Arrays.stream(g.powerups).filter(p -> p.active).count());
+      if (option.equals("multiball"))
+        for (BreakerGame.Powerup p : g.powerups) assertEquals(0, p.kind);
+      if (option.equals("varied")) assertEquals(2, g.powerups[2].kind);
+    }
+  }
+
+  @Test
+  public void multiballCanRecoverAfterItsLastSourceLeaves() {
+    BreakerGame g = game();
+    for (BreakerGame.Ball ball : g.balls) ball.active = false;
+    g.collect(0);
+    assertEquals(2, g.activeBalls());
+    seconds(g, 3);
+    assertTrue(Float.isFinite(g.balls[0].x));
+    assertTrue(g.balls[0].y >= BreakerGame.TOP);
   }
 }

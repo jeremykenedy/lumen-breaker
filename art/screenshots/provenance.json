@@ -62,6 +62,39 @@
       "version_code": 3,
       "captured_utc": "2026-10-26",
       "source_capture": "host-picker-app-preview.png"
+    },
+    {
+      "file": "art/screenshots/lumen-preview-code4-api34.png",
+      "sha256": "e4f5faa8027dad1c2e6121de8b1f21e46e4283c8b9e859e054c54b3b59b79e26",
+      "device": "Google TV emulator, Android14/API34",
+      "resolution": "1920x1080",
+      "mode": "Native Preview with material bricks",
+      "apk_sha256": "925f3995821d7ff4ccaa952b7c7b07703bae1027b3d9fe23cac431b96f1164dd",
+      "version_code": 4,
+      "captured_utc": "2026-12-27T01:16:41.448783+00:00",
+      "source_capture": "/tmp/saver-quality-dec26/lumen-breaker/preview.png"
+    },
+    {
+      "file": "art/screenshots/lumen-play-code4-api34.png",
+      "sha256": "d1be61c7570da5aa773ff5b2dd1a2e9b361efad17c5a5e8e5cf78708d1e831e8",
+      "device": "Google TV emulator, Android14/API34",
+      "resolution": "1920x1080",
+      "mode": "Later native Preview with falling pickup",
+      "apk_sha256": "925f3995821d7ff4ccaa952b7c7b07703bae1027b3d9fe23cac431b96f1164dd",
+      "version_code": 4,
+      "captured_utc": "2026-12-27T01:16:41.449724+00:00",
+      "source_capture": "/tmp/saver-quality-dec26/lumen-breaker/later.png"
+    },
+    {
+      "file": "art/screenshots/lumen-settings-code4-api34.png",
+      "sha256": "a1cd5f4b487cce77b19173c3f0390e6e861d92df53bc891a45cba9f8685caad1",
+      "device": "Google TV emulator, Android14/API34",
+      "resolution": "1920x1080",
+      "mode": "Native settings with Preview focused",
+      "apk_sha256": "925f3995821d7ff4ccaa952b7c7b07703bae1027b3d9fe23cac431b96f1164dd",
+      "version_code": 4,
+      "captured_utc": "2026-12-27T01:16:41.450006+00:00",
+      "source_capture": "/tmp/saver-quality-dec26/lumen-breaker/settings.png"
     }
   ]
 }

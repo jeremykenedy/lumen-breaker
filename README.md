@@ -3,7 +3,7 @@
   <a href="https://github.com/jeremykenedy/lumen-breaker#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="art/banner-mobile-still-dark.4f71cf90b95a.svg"><source media="(prefers-reduced-motion: reduce)" srcset="art/banner-still-dark.7fbe50ea5e44.svg"><source media="(max-width: 600px)" srcset="art/banner-mobile-dark.225d0a740602.svg"><img src="art/banner-dark.5745df8d4b97.svg#gh-dark-mode-only" alt="Lumen Breaker" width="800"></picture></a>
 </p>
 
-<p align="center">An offline autonomous brick-breaker screensaver with ceramic formations, luminous motion and real collisions.</p>
+<p align="center">An offline brick-breaker screensaver with a 24-stage campaign, physical power ups and up to eight balls.</p>
 
 <p align="center"><strong><a href="https://github.com/jeremykenedy/fire-tv-toolkit#desktop-app">Install with Fire TV Toolkit</a></strong><br>Download Toolkit for macOS, Windows or Linux, connect your TV and open <a href="https://github.com/jeremykenedy/fire-tv-toolkit/blob/main/docs/DESKTOP.md#install-all-screensavers">Screensavers</a>.</p>
 
@@ -11,7 +11,7 @@
 <p align="center"><a href="https://github.com/jeremykenedy"><img src="https://img.shields.io/github/followers/jeremykenedy?label=Follow" alt="Follow on GitHub"></a> <a href="https://github.com/jeremykenedy/lumen-breaker"><img src="https://img.shields.io/badge/GitHub-Star-64748b" alt="Star this repository"></a> <a href="https://github.com/sponsors/jeremykenedy"><img src="https://img.shields.io/badge/Sponsor-ec4899" alt="Sponsor on GitHub"></a></p>
 
 
-![Lumen Breaker running at 1920x1080 with porcelain ceramic bricks and a moving ball](art/screenshots/lumen-preview-code3-api34.png)
+![Lumen Breaker 1.1.0 playing on Android TV with lit material bricks and a shaded ball](art/screenshots/lumen-preview-code4-api34.png)
 
 ## Table of contents
 
@@ -27,9 +27,10 @@
 
 | Feature | What you get | Guide |
 | --- | --- | --- |
-| Continuous play | Real brick contacts, limited paddle travel, misses and fresh rounds | [Gameplay](docs/architecture.md) |
-| Ceramic formations | Four authored families with restrained light and moving ball trails | [Gallery](docs/screenshots.md) |
-| Eight visual choices | Speed, palette, formation, density, ball count, effects, lighting and drift | [Configuration](docs/configuration.md) |
+| Campaign | Play through 24 stages, then start again. Choose timed rounds, physical clears, Endless or Practice. | [Gameplay](docs/configuration.md#campaign-and-game-options) |
+| Material surfaces | Enamel, Metal or Glass bricks, a metal paddle, shaded balls and four cabinet backgrounds. | [Gallery](docs/screenshots.md) |
+| Multiball and power ups | Start with up to eight balls. Catch falling ball splits, a wider paddle and slow motion. | [Game options](docs/configuration.md#campaign-and-game-options) |
+| Sixteen settings | Choose the materials, palette, game pacing, paddle size, strength, trails and effects. | [Configuration](docs/configuration.md) |
 | Remote controls | Readable D-pad settings, fullscreen Preview and persistent options | [Controls](docs/configuration.md) |
 | Offline runtime | No ads, tracking, analytics, permissions or network access | [Privacy](docs/privacy.md) |
 
@@ -68,15 +69,15 @@ firetv-screensavers --install=lumen-breaker
 firetv-screensavers --uninstall=lumen-breaker --yes --force
 ```
 
-Repeated installation updates. Select another saver before removal. Fire TV UI discovers installed dreams and can open native settings; it does not provide a generic editor for these eight choices. [Integration contract](docs/integrations.md).
+Repeated installation updates. Select another saver before removal. Fire TV UI discovers installed dreams and can open native settings; it does not provide a generic editor for these sixteen choices. [Integration contract](docs/integrations.md).
 
 ## Device verification
 
 | Target | Tested | Limits |
 | --- | --- | --- |
-| Physical Amazon AFTDEC012E, Android 11/API 30,1920x 1080 | Runtime code 2 Preview, controls, pause/resume and ordinary five-minute idle Dream | Bounded approximately 60 FPS clean samples; no thermal, reboot or other-model claim |
-| Google TV emulator, Android 14/API 34,1920x 1080 | Code 3 signed upgrade, native Preview/settings and app-provided picker thumbnail; code 2 lifecycle/controls | Does not establish vendor idle behavior |
-| Other Fire TV/Android TV/Google TV | Untested | Volunteers needed; report model, OS/API, resolution and results through the repository issue tracker |
+| Google TV emulator, Android 14/API 34, 1920 x 1080 | Code 4 native Preview and settings captures | Physical pacing and vendor idle behavior need separate checks. |
+| Physical Amazon AFTDEC012E, Android 11/API 30 | Earlier 1.0 runtime only | Historical evidence does not validate 1.1 performance. |
+| Other Fire TV, Android TV and Google TV | Untested | Check the device model, OS and display dimensions. |
 
 The scene uses the actual native View size. Native 4K, API 28 hardware and every-device compatibility are unverified. [Measurements and limitations](docs/verification.md).
 

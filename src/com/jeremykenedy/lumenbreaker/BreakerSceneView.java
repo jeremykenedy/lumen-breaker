@@ -2,14 +2,11 @@ package com.jeremykenedy.lumenbreaker;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.LinearGradient;
-import android.graphics.Matrix;
 import android.graphics.Paint;
-import android.graphics.RadialGradient;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.preference.PreferenceManager;
 import android.view.Choreographer;
 import android.view.View;
@@ -27,10 +24,10 @@ public final class BreakerSceneView extends View implements Choreographer.FrameC
   private final BreakerGame game;
   private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final RectF rect = new RectF();
-  private final Matrix shaderMatrix = new Matrix();
   private final int[] colors = new int[5];
-  private final Shader[] ceramic = new Shader[5];
-  private Shader background;
+  private final Bitmap[] ceramic = new Bitmap[5];
+  private final Bitmap paddleMaterial, ballMaterial, boardMaterial;
+  private final Paint raster = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
   private boolean running;
   private long previousFrame;
   private float scale, left, top;
@@ -48,10 +45,11 @@ public final class BreakerSceneView extends View implements Choreographer.FrameC
     game = new BreakerGame(options, random);
     for (int i = 0; i < colors.length; i++) {
       colors[i] = light(PALETTES[options.palette][i], options.brightness);
-      ceramic[i] =
-          new LinearGradient(
-              0, 0, 0, 1, light(colors[i], 1.08f), light(colors[i], .83f), Shader.TileMode.CLAMP);
+      ceramic[i] = MaterialAtlas.block(colors[i], options.material, 192, 72, false);
     }
+    paddleMaterial = MaterialAtlas.block(light(0xffbbd7e7, options.brightness), 1, 384, 72, true);
+    ballMaterial = MaterialAtlas.sphere(light(0xffd9efff, options.brightness));
+    boardMaterial = MaterialAtlas.background(options.backdrop);
     paint.setDither(true);
     setFocusable(false);
     setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -63,7 +61,7 @@ public final class BreakerSceneView extends View implements Choreographer.FrameC
         "Fixed ticks="
             + game.ticks
             + " ballCount="
-            + game.balls.length
+            + game.activeBalls()
             + " speed="
             + options.speed
             + " remaining="
@@ -76,7 +74,15 @@ public final class BreakerSceneView extends View implements Choreographer.FrameC
             + " misses="
             + game.misses
             + " clears="
-            + game.clears);
+            + game.clears
+            + " level="
+            + (game.level() + 1)
+            + " campaigns="
+            + game.campaigns
+            + " powerups="
+            + game.collected
+            + " timed="
+            + game.timedLevels);
   }
 
   public void start() {
@@ -116,22 +122,13 @@ public final class BreakerSceneView extends View implements Choreographer.FrameC
     scale = Math.min(width / 1.08f, height / .62f);
     left = (width - scale) / 2;
     top = (height - scale * .56f) / 2;
-    background =
-        new RadialGradient(
-            width * .5f,
-            height * .25f,
-            Math.max(width, height) * .8f,
-            new int[] {0xff192634, 0xff0b141e, 0xff070c13},
-            null,
-            Shader.TileMode.CLAMP);
   }
 
   @Override
   protected void onDraw(Canvas canvas) {
     super.onDraw(canvas);
-    paint.setShader(background);
-    canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
-    paint.setShader(null);
+    rect.set(0, 0, getWidth(), getHeight());
+    canvas.drawBitmap(boardMaterial, null, rect, raster);
     if (scale <= 0) return;
     float time = game.ticks * (float) BreakerGame.STEP;
     float alpha = game.interpolation();
@@ -150,19 +147,20 @@ public final class BreakerSceneView extends View implements Choreographer.FrameC
         BreakerGame.BOTTOM + .006f);
     canvas.drawRoundRect(rect, .015f, .015f, paint);
     paint.setStyle(Paint.Style.FILL);
+    paint.setColor(0x18000000);
+    rect.inset(-.004f, -.004f);
+    canvas.drawRoundRect(rect, .018f, .018f, paint);
     for (BreakerGame.Brick brick : game.bricks) {
       if (brick.health == 0) continue;
       paint.setColor(0x42000000);
       rect.set(brick.x, brick.y + .002f, brick.x + brick.width, brick.y + brick.height + .002f);
       canvas.drawRoundRect(rect, .002f, .002f, paint);
       rect.offset(0, -.002f);
-      shaderMatrix.setScale(1, brick.height);
-      shaderMatrix.postTranslate(0, brick.y);
-      ceramic[brick.color].setLocalMatrix(shaderMatrix);
-      paint.setShader(ceramic[brick.color]);
-      paint.setAlpha(255);
-      canvas.drawRoundRect(rect, .002f, .002f, paint);
-      paint.setShader(null);
+      float reveal = Math.min(1, game.levelTime * 3.5f);
+      float inset = (1 - reveal) * brick.height * .5f;
+      rect.inset(inset, inset);
+      raster.setAlpha(255);
+      canvas.drawBitmap(ceramic[brick.color], null, rect, raster);
       paint.setStrokeWidth(.00065f);
       paint.setColor(0x68ffffff);
       canvas.drawLine(
@@ -196,21 +194,31 @@ public final class BreakerSceneView extends View implements Choreographer.FrameC
     float paddle = game.previousPaddle + (game.paddle - game.previousPaddle) * alpha;
     paint.setColor(0x65000000);
     rect.set(
-        paddle - BreakerGame.PADDLE_WIDTH / 2,
+        paddle - game.paddleWidth / 2,
         BreakerGame.PADDLE_Y + .002f,
-        paddle + BreakerGame.PADDLE_WIDTH / 2,
+        paddle + game.paddleWidth / 2,
         BreakerGame.PADDLE_Y + .015f);
     canvas.drawRoundRect(rect, .005f, .005f, paint);
-    paint.setColor(light(0xffcad7db, options.brightness));
     rect.offset(0, -.003f);
-    canvas.drawRoundRect(rect, .005f, .005f, paint);
+    canvas.drawBitmap(paddleMaterial, null, rect, raster);
     paint.setColor(game.paddlePulse > 0 ? 0xfff4ffff : 0xff8fb7c4);
     rect.bottom = rect.top + .0017f;
     canvas.drawRoundRect(rect, .001f, .001f, paint);
+    for (BreakerGame.Powerup power : game.powerups) {
+      if (!power.active) continue;
+      float y = power.previousY + (power.y - power.previousY) * alpha;
+      rect.set(power.x - .011f, y - .007f, power.x + .011f, y + .007f);
+      canvas.drawBitmap(ceramic[power.kind], null, rect, raster);
+      paint.setColor(0xddf0ffff);
+      int dots = power.kind + 1;
+      for (int i = 0; i < dots; i++)
+        canvas.drawCircle(power.x + (i - (dots - 1) * .5f) * .005f, y, .0013f, paint);
+    }
     for (BreakerGame.Ball ball : game.balls) {
+      if (!ball.active) continue;
       float x = ball.previousX + (ball.x - ball.previousX) * alpha;
       float y = ball.previousY + (ball.y - ball.previousY) * alpha;
-      int length = options.effects == 0 ? 5 : options.effects == 1 ? 11 : 17;
+      int length = options.trails;
       paint.setStrokeCap(Paint.Cap.ROUND);
       for (int i = length; i > 0; i--) {
         int a = (ball.head - i + ball.trailX.length) % ball.trailX.length;
@@ -227,10 +235,9 @@ public final class BreakerSceneView extends View implements Choreographer.FrameC
       }
       paint.setColor(0x149ad6df);
       if (options.effects > 0) canvas.drawCircle(x, y, BreakerGame.RADIUS * 1.65f, paint);
-      paint.setColor(light(0xffedfafa, options.brightness));
-      canvas.drawCircle(x, y, BreakerGame.RADIUS, paint);
-      paint.setColor(0xfffeffff);
-      canvas.drawCircle(x - .001f, y - .0015f, BreakerGame.RADIUS * .35f, paint);
+      float r = BreakerGame.RADIUS * 1.08f;
+      rect.set(x - r, y - r, x + r, y + r);
+      canvas.drawBitmap(ballMaterial, null, rect, raster);
     }
     paint.setAlpha(255);
     canvas.restore();

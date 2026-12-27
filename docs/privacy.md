@@ -4,4 +4,4 @@ Lumen Breaker runs entirely offline. Its manifest requests no permissions. It bu
 
 The separately invoked computer installer contacts GitHub only to download the requested release and its checksum, then uses ADB. This is separate from app runtime. GitHub may observe ordinary download request metadata.
 
-Source code and original vector/Canvas artwork are Apache-2.0. [LICENSE](../LICENSE) and [NOTICE](../NOTICE) are bundled in the APK assets. There are no bundled third-party media, fonts or audio. Android framework APIs are provided by the device rather than redistributed dependencies.
+Source code and original artwork are Apache-2.0. [LICENSE](../LICENSE) and [NOTICE](../NOTICE) are bundled in the APK assets. There are no bundled third-party media, fonts or audio. Android framework APIs are provided by the device rather than redistributed dependencies.

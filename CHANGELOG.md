@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+See the [release guide](docs/release-notes-1.1.0.md) for the 24-stage campaign, physical power ups, eight-ball play, raster materials and eight additional options.
+
 ## 1.0.0 - 2026-10-26
 
 ### Major changes

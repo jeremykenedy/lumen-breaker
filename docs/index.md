@@ -10,4 +10,5 @@
 - [Ecosystem integration](integrations.md)
 - [Troubleshooting](troubleshooting.md)
 - [Release procedure](releasing.md)
-- [Draft 1.0.0 release notes](release-notes-1.0.0.md)
+- [1.1.0 release notes](release-notes-1.1.0.md)
+- [1.0.0 release notes](release-notes-1.0.0.md)

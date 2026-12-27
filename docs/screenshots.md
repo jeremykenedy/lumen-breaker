@@ -1,6 +1,14 @@
 # Native screenshots
 
-## Release package
+## Lumen Breaker 1.1.0
+
+These native 1920 x 1080 captures show version 1.1.0 code 4 on the Google TV API 34 emulator. The scene uses shaded raster bricks, a metal paddle and a lit spherical ball. A later frame shows changed brick damage, the moving ball and a falling pickup. [Capture provenance](../art/screenshots/provenance.json) records the review APK and source files.
+
+<table><tr><td><a href="../art/screenshots/lumen-preview-code4-api34.png"><img src="../art/screenshots/lumen-preview-code4-api34.png" alt="Lumen Breaker 1.1.0 native Preview with illuminated enamel bricks"></a></td><td><a href="../art/screenshots/lumen-play-code4-api34.png"><img src="../art/screenshots/lumen-play-code4-api34.png" alt="Later gameplay frame with fewer bricks and a falling physical pickup"></a></td><td><a href="../art/screenshots/lumen-settings-code4-api34.png"><img src="../art/screenshots/lumen-settings-code4-api34.png" alt="Lumen Breaker 1.1.0 settings on Android TV"></a></td></tr></table>
+
+The bundled Dream preview is resized from the native Preview capture. The packaging refresh changes this thumbnail without changing the reviewed renderer. Physical pacing, further option combinations and ordinary vendor idle behavior require separate verification.
+
+## Earlier 1.0.0 evidence
 
 These unchanged 1920x1080 captures show the final signed1.0.0/code 3 APK on an
 Android 14/API 34 Google TV emulator. The Preview is the actual native renderer,

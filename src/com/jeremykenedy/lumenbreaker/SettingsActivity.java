@@ -124,7 +124,10 @@ public final class SettingsActivity extends Activity {
   private void updateChoice(Button button, String[] spec) {
     String value = BreakerOptions.validated(spec[0], prefs.getString(spec[0], spec[2]));
     button.setText(
-        spec[1] + "    " + value.substring(0, 1).toUpperCase(Locale.ROOT) + value.substring(1));
+        spec[1]
+            + "    "
+            + value.substring(0, 1).toUpperCase(Locale.ROOT)
+            + value.substring(1).replace('_', ' '));
   }
 
   private Button button(String label) {

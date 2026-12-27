@@ -1,3 +1,11 @@
+# 1.1.0 verification status
+
+The candidate is version 1.1.0 code 4. Host verification passed twenty gameplay and options tests, 327 of 327 lines and 286 of 286 branches. Material raster checks passed. The signed APK passed packaging, identity and offline checks. Existing signing certificate SHA-256 remains `d3404786108a0b54fab7bedb1119d3851bd688cdea9c4712155a9582852182e4`.
+
+The Google TV API 34 native Preview and settings were captured at 1920 x 1080 and visually inspected. Two Preview frames show the moving ball, changed bricks and a falling pickup. Review identified a repeating pattern in the initial cabinet grain. The corrected candidate removed it in the next native capture. The [current gallery](screenshots.md) records the exact review artifact.
+
+Physical pacing, sustained thermal behavior, further settings and lifecycle combinations, ordinary vendor idle Dream behavior and a physical 1.0.0 to 1.1.0 upgrade have not been measured for this release. The final package executable DEX matches the native-reviewed candidate byte for byte. The observations below describe the earlier release and do not establish 1.1 performance.
+
 # Device verification
 
 ## Status

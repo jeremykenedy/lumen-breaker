@@ -9,13 +9,31 @@ public final class BreakerOptions {
     {"palette", "Palette", "porcelain", "porcelain", "lagoon", "ember", "iris"},
     {"layout", "Formations", "gallery", "gallery", "arches", "chevron", "terraces"},
     {"density", "Brick density", "balanced", "airy", "balanced", "dense"},
-    {"balls", "Balls", "solo", "solo", "duet", "trio"},
+    {"balls", "Starting balls", "solo", "solo", "duet", "trio", "quartet", "six", "eight"},
     {"effects", "Impact effects", "refined", "clean", "refined", "lively"},
     {"brightness", "Lighting", "balanced", "dim", "balanced", "bright"},
-    {"drift", "Slow board drift", "slow", "none", "slow"}
+    {"drift", "Slow board drift", "slow", "none", "slow"},
+    {"campaign", "Level progression", "campaign", "campaign", "endless", "practice"},
+    {"powerups", "Power ups", "varied", "off", "multiball", "varied"},
+    {"paddle", "Paddle size", "standard", "compact", "standard", "wide"},
+    {"durability", "Brick strength", "progressive", "single", "progressive", "armored"},
+    {"material", "Brick material", "enamel", "enamel", "metal", "glass"},
+    {"backdrop", "Cabinet", "midnight", "midnight", "obsidian", "warm", "ocean"},
+    {"trails", "Ball trails", "silk", "off", "short", "silk", "long"},
+    {
+      "level_time",
+      "Level time limit",
+      "two_minutes",
+      "off",
+      "one_minute",
+      "two_minutes",
+      "three_minutes"
+    }
   };
 
   public final int palette, layout, columns, rows, ballCount, effects;
+  public final int campaign, powerups, durability, material, backdrop, trails, levelSeconds;
+  public final float paddleWidth;
   public final float speed, brightness, drift;
 
   public BreakerOptions(String[] values, Random random, boolean randomize) {
@@ -34,10 +52,18 @@ public final class BreakerOptions {
     layout = choice[2] - 1;
     columns = new int[] {9, 11, 13}[choice[3]];
     rows = new int[] {5, 6, 7}[choice[3]];
-    ballCount = choice[4] + 1;
+    ballCount = new int[] {1, 2, 3, 4, 6, 8}[choice[4]];
     effects = choice[5];
     brightness = new float[] {.62f, .84f, 1}[choice[6]];
     drift = choice[7] * .008f;
+    campaign = choice[8];
+    powerups = choice[9];
+    paddleWidth = new float[] {.11f, .145f, .19f}[choice[10]];
+    durability = choice[11];
+    material = choice[12];
+    backdrop = choice[13];
+    trails = new int[] {0, 6, 12, 24}[choice[14]];
+    levelSeconds = new int[] {0, 60, 120, 180}[choice[15]];
   }
 
   public static int row(String key) {
